@@ -17,7 +17,7 @@ uv run python -m examples.09_agent_tool_calling
 uv run streamlit run app.py --server.address 127.0.0.1
 ```
 
-Keep your existing .env file. Set NOVITA_MODEL to a tool-capable model available on your Novita key if the default qwen/qwen3-coder-30b-a3b-instruct is not accessible. If a model is unavailable, run `uv run python -m examples.08_list_models` to list your accessible model IDs, then select a model documented to support function calling. The expanded project dependencies require regenerating uv.lock using uv sync; commit the new lockfile after successful installation.
+Keep your existing .env file. Set NOVITA_MODEL to a tool-capable model available on your Novita key if the default qwen/qwen4-35b-a3b is not accessible. If a model is unavailable, run `uv run python -m examples.08_list_models` to list your accessible model IDs, then select a model documented to support function calling. The expanded project dependencies require regenerating uv.lock using uv sync; commit the new lockfile after successful installation.
 
 ## Expected results
 

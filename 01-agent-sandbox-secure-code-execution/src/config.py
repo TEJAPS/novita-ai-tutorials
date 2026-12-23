@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_CSV = ROOT / "data" / "sales.csv"
 MAX_CSV_BYTES = 100_000
-DEFAULT_MODEL = "qwen/qwen3-coder-30b-a3b-instruct"
+DEFAULT_MODEL = "qwen/qwen4-35b-a3b"
 
 
 def load_config():
