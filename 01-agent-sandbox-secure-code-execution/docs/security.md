@@ -25,6 +25,35 @@ flowchart LR
 
 The host is a trusted orchestrator in this demo. The sandbox process is not trusted. The provider-managed boundary and host-mediated result path must both be considered.
 
+### Direct local execution vs. remote sandbox execution
+
+```mermaid
+flowchart TB
+  L[LLM-generated Python] --> A[Application host]
+  L --> B[Application host]
+  subgraph LOCAL[Direct local execution - without a separate boundary]
+    A --> E[Execute code in host process]
+    E --> F[Accessible local files and credentials]
+    E --> G[Host network and resources]
+  end
+  subgraph REMOTE[Remote sandbox execution - our approach]
+    B -->|Authenticated SDK| S[Isolated Novita sandbox]
+    B -->|Explicit upload| C[Synthetic CSV copy]
+    S --> P[Execute generated Python remotely]
+    C --> P
+    P --> R[Bounded output and execution status]
+    P -.-> N[Public network restricted]
+    R -->|SDK result| B
+    K[Local API key] --> B
+  end
+  classDef risky fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+  classDef isolated fill:#dcfce7,stroke:#15803d,color:#14532d
+  class E,F,G risky
+  class S,P,C,R,N isolated
+```
+
+In direct local execution, code inherits the process's permissions. In our approach, the application keeps its credential on the host and explicitly copies synthetic data into the remote environment. The sandbox is configured to restrict public network access, and the SDK returns results through the host. Isolation reduces exposure but does not guarantee complete protection; the result channel remains a possible data transfer path.
+
 ## 2. Configured restrictions
 
 See [sandbox_manager.py](../src/sandbox_manager.py). The agent uses managed_sandbox(lifetime=300, offline=True); a simplified illustration of its creation options:
