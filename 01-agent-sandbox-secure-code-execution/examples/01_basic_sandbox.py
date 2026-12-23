@@ -17,10 +17,18 @@ def main() -> None:
         network={"allow_public_traffic": False},
     )
     try:
+        print(f"Sandbox ID: {sandbox.sandbox_id}")
+        print("Executing Python code in Novita Sandbox...")
+
         result = sandbox.commands.run("python3 -c 'print(6 * 7)'")
+
+        print(f"Standard output: {result.stdout.strip()}")
+        print(f"Standard error: {result.stderr}")
+        print(f"Exit code: {result.exit_code}")
+
         if result.exit_code != 0:
             raise RuntimeError("Sandbox command failed.")
-        print(result.stdout.strip())
+          
     finally:
         sandbox.kill()
 
