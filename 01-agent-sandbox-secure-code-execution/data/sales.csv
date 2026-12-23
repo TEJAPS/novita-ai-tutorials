@@ -1,0 +1,13 @@
+date,product,region,quantity,unit_price
+2026-01-05,Laptop,South,2,50000
+2026-01-10,Monitor,North,3,12000
+2026-01-14,Keyboard,West,10,1500
+2026-01-21,Laptop,East,1,50000
+2026-02-03,Monitor,South,5,12000
+2026-02-07,Keyboard,North,12,1500
+2026-02-15,Laptop,West,3,50000
+2026-02-24,Mouse,East,20,800
+2026-03-02,Laptop,South,4,50000
+2026-03-08,Monitor,West,6,12000
+2026-03-18,Keyboard,East,15,1500
+2026-03-25,Mouse,North,30,800
