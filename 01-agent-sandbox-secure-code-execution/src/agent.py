@@ -68,7 +68,7 @@ def extract_chart(stdout):
     return []
 
 
-def run_agent(client, model, sandbox, question):
+def run_agent(client, model, sandbox, question, *, debug=False):
     if not question.strip() or len(question) > MAX_QUESTION_CHARS:
         raise ValueError("Enter a question of 1–2000 characters.")
     messages = [
@@ -85,6 +85,15 @@ def run_agent(client, model, sandbox, question):
         )
         message = response.choices[0].message
         calls = message.tool_calls or []
+
+        # Opt-in tutorial logging: raw content/arguments may contain sensitive data.
+        if debug:
+            print("\n--- LLM RESPONSE ---")
+            print("Content:", message.content)
+            for call in calls:
+                print("Selected tool:", call.function.name)
+                print("Tool arguments:", call.function.arguments)
+
         if not calls:
             if successful:
                 return Analysis(message.content or "No final response.", traces, chart)
@@ -126,9 +135,9 @@ def run_agent(client, model, sandbox, question):
     return Analysis("Execution budget exhausted before a verified final response.", traces, chart)
 
 
-def analyze(data: bytes, question: str):
+def analyze(data: bytes, question: str, *, debug=False):
     client, model = make_client()
     with managed_sandbox(lifetime=300, offline=True) as sandbox:
         verify_sample_security(sandbox)
         upload_csv(sandbox, data)
-        return run_agent(client, model, sandbox, question)
+        return run_agent(client, model, sandbox, question, debug=debug)
