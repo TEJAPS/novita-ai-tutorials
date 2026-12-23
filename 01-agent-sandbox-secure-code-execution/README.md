@@ -25,18 +25,19 @@ Keep your existing .env file. Set NOVITA_MODEL to a tool-capable model available
 - 04: 12 sales rows; downloaded outputs/report.txt.
 - 05: 5050.
 - 06: ZeroDivisionError, timeout code 124, and successful retry (0.5).
-- 07: key not present and sample egress connection unavailable.
+- 07: key not present and sample TLS handshake unavailable (TCP handshake status is reported separately).
 - 08: LLM response (NOVITA_OK expected).
 - 09: tool execution and total revenue of 763500 from the sample dataset; inspect model results.
 - App: data preview, grounded response, optional chart, tool trace.
 
 ## Security and scope
 
-Only synthetic data. Never pass secrets or private data to the sandbox. The agent requests no outbound internet access and disables anonymous public port access. If the SDK rejects the egress option, stop and verify the installed SDK; do not silently enable internet access for generated code. The agent refuses to begin if a sample credential or egress check fails; this probe is not exhaustive. Fixed-command examples 03 and 04 do not request outbound restrictions. Sandboxes have a finite lifetime; each generated command has a foreground timeout, limited file output, and the agent caps tool calls and model rounds. The app runs locally, not as a public multi-tenant service. This is a teaching implementation, not a security audit or production assurance.
+Only synthetic data. Never pass secrets or private data to the sandbox. The agent requests no outbound internet access, explicitly sets the documented deny-all CIDR, and disables anonymous public port access. The sample uses a certificate-validated TLS handshake rather than treating TCP connection establishment alone as evidence of access. Unexpected TLS protocol/certificate errors fail closed. If the SDK rejects the egress option, stop and verify the installed SDK; do not silently enable internet access for generated code. The agent refuses to begin if a sample credential or egress check fails; this probe is not exhaustive. Fixed-command examples 03 and 04 do not request outbound restrictions. Sandboxes have a finite lifetime; each generated command has a foreground timeout, limited file output, and the agent caps tool calls and model rounds. The app runs locally, not as a public multi-tenant service. This is a teaching implementation, not a security audit or production assurance.
 
 ## References
 
 - [Novita SDK](https://docs.novita.ai/guides/sandbox-installation)
 - [Create Sandbox](https://docs.novita.ai/guides/sandbox-create)
 - [Access authentication update](https://docs.novita.ai/changelog/22-12-26)
+- [Sandbox internet access](https://docs.novita.ai/guides/sandbox-internet-access)
 - [LLM API overview](https://docs.novita.ai/api-reference/api-reference-overview)

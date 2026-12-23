@@ -87,14 +87,26 @@ class SandboxTests(unittest.TestCase):
 
     def test_security_gate_refuses_reachable_egress(self):
         with patch("src.sandbox_manager.execute_python",
-                   return_value=Execution(0, '{"novita_key_present":false,"sample_egress_reachable":true}', "")):
+                   return_value=Execution(0, '{"novita_key_present":false,"sample_tcp_connected":true,"sample_egress_reachable":true}', "")):
             with self.assertRaises(RuntimeError):
                 verify_sample_security(Mock())
 
-    def test_security_gate_accepts_sample(self):
+    def test_security_gate_accepts_blocked_tls_after_tcp(self):
+        with patch("src.sandbox_manager.execute_python",
+                   return_value=Execution(0, '{"novita_key_present":false,"sample_tcp_connected":true,"sample_egress_reachable":false}', "")):
+            self.assertEqual(verify_sample_security(Mock())["novita_key_present"], False)
+
+    def test_security_gate_refuses_present_key(self):
+        with patch("src.sandbox_manager.execute_python",
+                   return_value=Execution(0, '{"novita_key_present":true,"sample_tcp_connected":false,"sample_egress_reachable":false}', "")):
+            with self.assertRaises(RuntimeError):
+                verify_sample_security(Mock())
+
+    def test_security_gate_refuses_missing_tcp_diagnostic(self):
         with patch("src.sandbox_manager.execute_python",
                    return_value=Execution(0, '{"novita_key_present":false,"sample_egress_reachable":false}', "")):
-            self.assertEqual(verify_sample_security(Mock())["novita_key_present"], False)
+            with self.assertRaises(RuntimeError):
+                verify_sample_security(Mock())
 
     def test_size_limits(self):
         sandbox = Mock()

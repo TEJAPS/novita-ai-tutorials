@@ -22,6 +22,8 @@ def managed_sandbox(*, lifetime=180, offline=True):
     if offline:
         # Do not silently fall back to a sandbox with outbound internet access.
         options["allow_internet_access"] = False
+        # Novita documents this explicit deny-all CIDR for outbound traffic.
+        options["network"]["deny_out"] = ["0.0.0.0/0"]
     sandbox = Sandbox.create(**options)
     try:
         yield sandbox
@@ -76,17 +78,33 @@ def execute_python(sandbox, code: str) -> Execution:
 
 
 def verify_sample_security(sandbox):
-    """Fail closed if the credential or a sample external connection is present."""
+    """Fail closed on a credential or successful/inconclusive sample TLS access."""
     code = """
 import os
 import json
 import socket
-result = {"novita_key_present": bool(os.getenv("NOVITA_API_KEY"))}
+import ssl
+
+result = {
+    "novita_key_present": bool(os.getenv("NOVITA_API_KEY")),
+    "sample_tcp_connected": False,
+    "sample_egress_reachable": False,
+}
+# A TCP handshake alone does not demonstrate that traffic reached the origin.
+# Test a real certificate-validated TLS handshake with a harmless public host.
 try:
-    with socket.create_connection(("example.com", 443), timeout=3):
-        result["sample_egress_reachable"] = True
+    context = ssl.create_default_context()
+    with socket.create_connection(("example.com", 443), timeout=3) as tcp:
+        result["sample_tcp_connected"] = True
+        with context.wrap_socket(tcp, server_hostname="example.com"):
+            result["sample_egress_reachable"] = True
+except ssl.SSLEOFError:
+    pass  # Peer closed before TLS completed.
+except ssl.SSLError:
+    # Unexpected TLS/certificate failures are inconclusive: refuse generated code.
+    result["sample_egress_reachable"] = True
 except OSError:
-    result["sample_egress_reachable"] = False
+    pass  # DNS error, timeout, refusal, or reset.
 print(json.dumps(result))
 """
     execution = execute_python(sandbox, code)
@@ -98,12 +116,14 @@ print(json.dumps(result))
         raise RuntimeError("Invalid security probe response; refusing generated code.")
     key_present = details.get("novita_key_present")
     reachable = details.get("sample_egress_reachable")
-    if type(key_present) is not bool or type(reachable) is not bool:
+    tcp_connected = details.get("sample_tcp_connected")
+    if any(type(value) is not bool for value in (key_present, tcp_connected, reachable)):
         raise RuntimeError("Invalid security probe response; refusing generated code.")
     if key_present or reachable:
         raise RuntimeError(
             "Sandbox security probe failed; refusing generated code. "
             f"novita_key_present={key_present}, "
+            f"sample_tcp_connected={tcp_connected}, "
             f"sample_egress_reachable={reachable}"
         )
     return details
