@@ -93,6 +93,17 @@ print(json.dumps(result))
     if execution.exit_code != 0:
         raise RuntimeError("Sandbox security probe did not finish.")
     details = json.loads(execution.stdout)
-    if details != {"novita_key_present": False, "sample_egress_reachable": False}:
-        raise RuntimeError("Sandbox security probe failed; refusing generated code.")
+    # Report only booleans, never the key itself or other environment variables.
+    if not isinstance(details, dict):
+        raise RuntimeError("Invalid security probe response; refusing generated code.")
+    key_present = details.get("novita_key_present")
+    reachable = details.get("sample_egress_reachable")
+    if type(key_present) is not bool or type(reachable) is not bool:
+        raise RuntimeError("Invalid security probe response; refusing generated code.")
+    if key_present or reachable:
+        raise RuntimeError(
+            "Sandbox security probe failed; refusing generated code. "
+            f"novita_key_present={key_present}, "
+            f"sample_egress_reachable={reachable}"
+        )
     return details
